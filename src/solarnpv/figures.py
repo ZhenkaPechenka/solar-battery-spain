@@ -146,7 +146,7 @@ def fig_xai_price():
     axes[1].set_yticks(y, g1.index)
     axes[1].set(xlabel="Mean signed Shapley contribution vs background (EUR/MWh)",
                 title=f"Direction of the push on prices, {HIST_END_YEAR}")
-    axes[1].legend(loc="lower right")
+    axes[1].legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     _save(fig, "05_xai_price_drivers")
 
 
@@ -196,8 +196,10 @@ def fig_case():
     t = tor.iloc[::-1]
     base = t["base_npv"].iloc[0] / 1e3
     yy = np.arange(len(t))
-    ax.barh(yy, t["npv_low_case"] / 1e3 - base, left=base, color=ORANGE, label="Low case")
-    ax.barh(yy, t["npv_high_case"] / 1e3 - base, left=base, color=BLUE, label="High case")
+    worst = np.minimum(t["npv_low_case"], t["npv_high_case"]) / 1e3
+    best = np.maximum(t["npv_low_case"], t["npv_high_case"]) / 1e3
+    ax.barh(yy, worst - base, left=base, color=ORANGE, label="Unfavourable end of the range")
+    ax.barh(yy, best - base, left=base, color=BLUE, label="Favourable end of the range")
     ax.axvline(base, color=INK, lw=1)
     ax.set_yticks(yy, t["parameter"], fontsize=8)
     ax.set(xlabel="NPV (kEUR)", title="Sensitivity (tornado)")

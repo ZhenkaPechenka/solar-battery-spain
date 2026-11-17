@@ -192,20 +192,20 @@ with tabs[0]:
     fig.add_bar(x=cf["year"], y=cf["net"], marker_color=[ORANGE if v < 0 else BLUE for v in cf["net"]], name="Net cash flow")
     fig.add_scatter(x=cf["year"], y=cf["cumulative"], mode="lines", line=dict(color="#0b0b0b", width=2), name="Cumulative")
     fig.update_layout(title="Cash flows (€)", height=360, margin=dict(t=40, b=10), legend=dict(orientation="h"))
-    left.plotly_chart(fig, use_container_width=True)
+    left.plotly_chart(fig, width="stretch")
 
     capex = {kk: v for kk, v in f.capex.items() if kk != "total" and v > 0}
     fig = px.pie(names=list(capex), values=list(capex.values()), hole=0.5, title="Investment breakdown",
                  color_discrete_sequence=[BLUE, ORANGE, AQUA, "#eda100", "#e87ba4", "#008300", GREY])
     fig.update_layout(height=360, margin=dict(t=40, b=10))
-    right.plotly_chart(fig, use_container_width=True)
+    right.plotly_chart(fig, width="stretch")
 
     fl = res.year_one_full["flows"]
     monthly = fl.resample("MS").sum()[["pv_load", "batt_load", "pv_grid", "batt_grid", "curtail"]]
     monthly.index = monthly.index.strftime("%b")
     fig = px.bar(monthly, title="Year-one energy use (kWh/month)", height=360,
                  color_discrete_sequence=[BLUE, AQUA, ORANGE, "#eda100", GREY])
-    left.plotly_chart(fig, use_container_width=True)
+    left.plotly_chart(fig, width="stretch")
     day = fl.loc[fl.index.month == 7].iloc[24 * 14: 24 * 15]
     prices = S.scenario_prices(projections(), scenario)
     fig = go.Figure()
@@ -215,7 +215,7 @@ with tabs[0]:
                     / max(prices.loc[day.index, "spot"].abs().max() / 1000, 1e-9),
                     name="price (scaled)", line=dict(color="#0b0b0b", dash="dot"))
     fig.update_layout(barmode="stack", title="A July day: optimal dispatch (kWh) vs price shape", height=360)
-    right.plotly_chart(fig, use_container_width=True)
+    right.plotly_chart(fig, width="stretch")
     st.caption(f"Resource (PVGIS SARAH3, 2014-2023): {res.resource['specific_yield_kwh_kwp']:,.0f} kWh/kWp/year, "
                f"{res.resource['poa_kwh_m2_year']:,.0f} kWh/m² on the panel plane, {res.resource['sunny_days']} days "
                f"with ≥ 4 peak-sun-hours, mean air temperature {res.resource['mean_temp_c']:.1f} °C. "
@@ -229,13 +229,15 @@ with tabs[1]:
         fig = px.histogram(mc, x="npv", nbins=40, title=f"NPV distribution - P(NPV>0) = {(mc['npv'] > 0).mean():.0%}",
                            color_discrete_sequence=[BLUE])
         fig.add_vline(x=0, line_color=ORANGE)
-        a.plotly_chart(fig, use_container_width=True)
+        a.plotly_chart(fig, width="stretch")
         t = tor.iloc[::-1]
         fig = go.Figure()
-        fig.add_bar(y=t["parameter"], x=t["npv_low_case"] - f.npv, base=f.npv, orientation="h", name="low", marker_color=ORANGE)
-        fig.add_bar(y=t["parameter"], x=t["npv_high_case"] - f.npv, base=f.npv, orientation="h", name="high", marker_color=BLUE)
+        worst = np.minimum(t["npv_low_case"], t["npv_high_case"])
+        best = np.maximum(t["npv_low_case"], t["npv_high_case"])
+        fig.add_bar(y=t["parameter"], x=worst - f.npv, base=f.npv, orientation="h", name="unfavourable", marker_color=ORANGE)
+        fig.add_bar(y=t["parameter"], x=best - f.npv, base=f.npv, orientation="h", name="favourable", marker_color=BLUE)
         fig.update_layout(barmode="overlay", title="Tornado: NPV sensitivity (€)")
-        b.plotly_chart(fig, use_container_width=True)
+        b.plotly_chart(fig, width="stretch")
         ver = S.verdict(cfg, projections(), *pv_profile(cfg.lat, cfg.lon, cfg.tilt, cfg.azimuth, cfg.site),
                         target_irr=target_irr, load_kwh=load_kwh)
         st.subheader("When does it make sense?")
@@ -265,7 +267,7 @@ with tabs[2]:
         fig = px.scatter_map(comp, lat="lat", lon="lon", color="npv_eur", size=np.clip(comp["specific_yield_kwh_kwp"] - 1000, 50, None),
                              hover_name="location", color_continuous_scale="Blues", zoom=4.6, height=420,
                              map_style="carto-positron", title="Compared locations (colour = NPV)")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 with tabs[3]:
     path = PROCESSED_DIR / "heatmap_provinces.csv"
@@ -276,7 +278,7 @@ with tabs[3]:
                                 featureidkey="properties.NUTS_ID", color=metric, hover_name="province",
                                 color_continuous_scale="Blues" if metric != "lcoe_eur_mwh" else "Blues_r",
                                 center={"lat": 40.0, "lon": -3.5}, zoom=4.4, height=560, map_style="carto-positron")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption("Reference plant: 2,000 m² ground-mounted, selling to the grid, no battery, base prices "
                    "(precomputed by `python -m solarnpv.pipeline heatmap`).")
     else:
@@ -292,7 +294,7 @@ with tabs[4]:
         fig.add_bar(y=d["player"], x=d["shapley"], orientation="h", name="Shapley", marker_color=BLUE)
         fig.add_bar(y=d["player"], x=d["banzhaf"], orientation="h", name="Banzhaf", marker_color=ORANGE)
         fig.update_layout(barmode="group", height=460, title=f"Driver importance - {g}")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.dataframe(pd.read_csv(PROCESSED_DIR / "xai_price_shapley_vs_banzhaf.csv"))
         st.caption("Both indices are read from the same coalition cache (each coalition evaluated once, fixed seed).")
     else:
@@ -318,4 +320,4 @@ with tabs[5]:
 
 with tabs[6]:
     st.markdown("Every number used by the model, with status, source and access date.")
-    st.dataframe(A.table(), use_container_width=True)
+    st.dataframe(A.table(), width="stretch")
