@@ -1,6 +1,6 @@
 """Reproducible pipeline. Run everything with:  python -m solarnpv.pipeline all
 
-Steps (each can be run alone):  geo | data | forecast | explain | case | heatmap | figures
+Steps (each can be run alone):  geo | data | forecast | explain | case | household | heatmap | figures
 All outputs land in data/processed/ and reports/figures/.
 """
 
@@ -124,6 +124,33 @@ def step_case():
     print(json.dumps(summary, indent=2, default=float))
 
 
+def step_household():
+    """Rooftop self-consumption for a household (same location), with and without a battery."""
+    import copy
+
+    from solarnpv.sim import simulate as S
+    from solarnpv.sim.system import SystemConfig
+    proj = S.load_projections()
+    p = geo.preset_locations()[CASE_PRESET]
+    base = SystemConfig(lat=p["lat"], lon=p["lon"], site="roof", mode="selfconsumption", area_m2=25.0,
+                        annual_load_kwh=4000.0)
+    profile, resource = S.pv_profile_for(base)
+    rows = []
+    for hours in (0, 2):
+        for sc in ("low", "base", "high"):
+            cfg = copy.deepcopy(base)
+            cfg.battery_hours = hours
+            cfg.battery_kw = 0.5 * cfg.kwp if hours else 0.0
+            r = S.simulate(cfg, sc, proj, profile, resource)
+            y = r.year_one_full
+            rows.append({"battery_hours": hours, "price_scenario": sc, **r.kpis(),
+                         "bill_without_eur": y["bill_without"], "bill_with_eur": y["bill_with"],
+                         "required_subsidy_6pct": S.required_subsidy(r.finance, 0.06)})
+    df = pd.DataFrame(rows)
+    df.to_csv(PROCESSED_DIR / "case_household.csv", index=False)
+    print(df.round(3).T)
+
+
 def step_heatmap(hours: int = 0):
     """NPV / IRR for a standard plant at one point per province (Spain map)."""
     from solarnpv.sim import simulate as S
@@ -151,7 +178,7 @@ def step_figures():
 
 
 STEPS = {"geo": step_geo, "data": step_data, "forecast": step_forecast, "explain": step_explain,
-         "case": step_case, "heatmap": step_heatmap, "figures": step_figures}
+         "case": step_case, "household": step_household, "heatmap": step_heatmap, "figures": step_figures}
 
 
 def main(argv: list[str]) -> None:
