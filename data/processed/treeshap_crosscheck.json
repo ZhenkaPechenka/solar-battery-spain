@@ -1,0 +1,7 @@
+{
+  "max_abs_difference_eur_mwh": 3.9257661690328405e-06,
+  "n_explain": 20,
+  "n_background": 20,
+  "n_players": 12,
+  "coalitions": 4096
+}

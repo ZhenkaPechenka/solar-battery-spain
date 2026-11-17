@@ -1,0 +1,4 @@
+game,grand_coalition_value,efficiency_gap,kendall_tau,spearman_rho,top2_overlap
+NPV base,-41978.53212126224,1.4551915228366852e-11,1.0,1.0,1.0
+NPV low prices,-107666.94302703976,0.0,1.0,1.0,1.0
+Net benefit (undiscounted),27033.909978514246,1.4551915228366852e-11,1.0,1.0,1.0

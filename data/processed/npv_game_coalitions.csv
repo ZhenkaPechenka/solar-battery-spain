@@ -1,0 +1,49 @@
+game,mask,coalition,v0
+NPV base,0,,0.0
+NPV base,1,PV array,-151022.29247740295
+NPV base,2,Battery,-57649.587369812514
+NPV base,3,PV array;Battery,-208671.87984721546
+NPV base,4,Grid export,0.0
+NPV base,5,PV array;Grid export,-49449.887275675435
+NPV base,6,Battery;Grid export,-57649.587369812514
+NPV base,7,PV array;Battery;Grid export,-64991.46048585911
+NPV base,8,Subsidy,0.0
+NPV base,9,PV array;Subsidy,-128009.36411280607
+NPV base,10,Battery;Subsidy,-34636.65900521564
+NPV base,11,PV array;Battery;Subsidy,-185658.95148261858
+NPV base,12,Grid export;Subsidy,23012.92836459688
+NPV base,13,PV array;Grid export;Subsidy,-26436.958911078556
+NPV base,14,Battery;Grid export;Subsidy,-34636.65900521564
+NPV base,15,PV array;Battery;Grid export;Subsidy,-41978.53212126224
+NPV low prices,0,,0.0
+NPV low prices,1,PV array,-151022.29247740295
+NPV low prices,2,Battery,-57649.587369812514
+NPV low prices,3,PV array;Battery,-208671.87984721546
+NPV low prices,4,Grid export,0.0
+NPV low prices,5,PV array;Grid export,-96278.75754418898
+NPV low prices,6,Battery;Grid export,-57649.587369812514
+NPV low prices,7,PV array;Battery;Grid export,-130679.87139163664
+NPV low prices,8,Subsidy,0.0
+NPV low prices,9,PV array;Subsidy,-128009.36411280607
+NPV low prices,10,Battery;Subsidy,-34636.65900521564
+NPV low prices,11,PV array;Battery;Subsidy,-185658.95148261858
+NPV low prices,12,Grid export;Subsidy,23012.92836459688
+NPV low prices,13,PV array;Grid export;Subsidy,-73265.8291795921
+NPV low prices,14,Battery;Grid export;Subsidy,-34636.65900521564
+NPV low prices,15,PV array;Battery;Grid export;Subsidy,-107666.94302703976
+Net benefit (undiscounted),0,,0.0
+Net benefit (undiscounted),1,PV array,-186753.80902263138
+Net benefit (undiscounted),2,Battery,-83348.57535935617
+Net benefit (undiscounted),3,PV array;Battery,-270102.38438198756
+Net benefit (undiscounted),4,Grid export,0.0
+Net benefit (undiscounted),5,PV array;Grid export,6648.798117801709
+Net benefit (undiscounted),6,Battery;Grid export,-83348.57535935617
+Net benefit (undiscounted),7,PV array;Battery;Grid export,4020.9816139173654
+Net benefit (undiscounted),8,Subsidy,0.0
+Net benefit (undiscounted),9,PV array;Subsidy,-163740.8806580345
+Net benefit (undiscounted),10,Battery;Subsidy,-60335.646994759285
+Net benefit (undiscounted),11,PV array;Battery;Subsidy,-247089.45601739068
+Net benefit (undiscounted),12,Grid export;Subsidy,23012.92836459688
+Net benefit (undiscounted),13,PV array;Grid export;Subsidy,29661.72648239859
+Net benefit (undiscounted),14,Battery;Grid export;Subsidy,-60335.646994759285
+Net benefit (undiscounted),15,PV array;Battery;Grid export;Subsidy,27033.909978514246

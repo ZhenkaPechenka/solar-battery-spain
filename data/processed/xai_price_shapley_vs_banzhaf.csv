@@ -1,0 +1,4 @@
+game,efficiency_gap,kendall_tau,spearman_rho,top3_overlap
+G1 interventional,7.105427357601002e-14,1.0,1.0,1.0
+G2 baseline,5.684341886080802e-14,0.9444444444444445,0.9833333333333333,1.0
+G3 loss (global),4.547473508864641e-13,1.0,1.0,1.0

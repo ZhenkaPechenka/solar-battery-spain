@@ -1,0 +1,63 @@
+{
+  "place": {
+    "lat": 39.87365,
+    "lon": -4.00581,
+    "municipality": "Toledo",
+    "province": "Toledo",
+    "ccaa": "Castilla-La Mancha"
+  },
+  "params": {
+    "site": "ground",
+    "mode": "sale",
+    "area_m2": 2000.0,
+    "tilt": 30.0,
+    "azimuth": 0.0
+  },
+  "kwp": 182.97,
+  "best_battery_hours": 0,
+  "resource": {
+    "specific_yield_kwh_kwp": 1623.443482,
+    "yield_std_kwh_kwp": 51.18558454024111,
+    "poa_kwh_m2_year": 2110.9370470000003,
+    "sun_hours_poa": 2110.9370470000003,
+    "sunny_days": 307,
+    "mean_temp_c": 15.709425739414694
+  },
+  "monthly_yield": {
+    "1": 104.97056,
+    "2": 110.55342,
+    "3": 137.414347,
+    "4": 146.838088,
+    "5": 162.576803,
+    "6": 158.947396,
+    "7": 172.83973699999999,
+    "8": 167.440787,
+    "9": 145.375926,
+    "10": 125.350365,
+    "11": 97.593302,
+    "12": 93.542751
+  },
+  "kpis_best": {
+    "kWp": 182.97,
+    "battery_kWh": 0.0,
+    "capex_eur": 116823.41748,
+    "specific_yield_kwh_kwp": 1623.443482,
+    "npv_eur": -49449.887275675435,
+    "irr": 0.004577888750478558,
+    "lcoe_eur_mwh": 41.64594081516936,
+    "payback_years": 23.757068953341975,
+    "net_benefit_eur": 6648.798117801709,
+    "capture_price_eur_mwh": 46.574171299995434,
+    "curtailed_share": 0.25558409799941534,
+    "self_consumption_share": 0.0
+  },
+  "mc_p_npv_positive": 0.075,
+  "mc_npv_p10_p50_p90": [
+    -80976.89014434993,
+    -48037.23201707068,
+    -7266.200110919671
+  ],
+  "verdict": "Does not pay off in the base case; an up-front subsidy of about 49,450 EUR would be needed to reach a 6% return.",
+  "required_subsidy_base": 49449.887275675435,
+  "illustrative_subsidy": 23012.92836459688
+}
