@@ -1,0 +1,30 @@
+# Core data stack
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11            # HiGHS linear programming for battery dispatch
+pyarrow>=14.0          # parquet cache
+openpyxl>=3.1          # MIBGAS Excel files
+requests>=2.31
+truststore>=0.9        # use the OS certificate store for HTTPS (verification stays on)
+python-dotenv>=1.0
+
+# Geography
+geopandas>=1.0
+shapely>=2.0
+
+# Modelling & interpretability
+scikit-learn>=1.4
+lightgbm>=4.3
+shap>=0.45             # only to cross-check our exact Shapley implementation
+
+# Visualisation & dashboard
+matplotlib>=3.8
+plotly>=5.24
+streamlit>=1.35
+streamlit-folium>=0.20
+folium>=0.17
+
+# Notebooks & tests
+jupyter>=1.0
+nbconvert>=7.0
+pytest>=8.0

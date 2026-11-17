@@ -1,0 +1,39 @@
+# --- Secrets -------------------------------------------------------------------
+.env
+*.key
+secrets*
+
+# --- Heavy / licensed data: never committed (re-created by `make data`) --------
+data/raw/*
+data/interim/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+# Processed outputs: only the small tables used by the README and the app are committed
+data/processed/*.parquet
+data/processed/lgbm_price_model.txt
+data/processed/v_cache_*.csv
+
+# --- Private locations (e.g. your own plot) ------------------------------------
+private/
+*.private.*
+
+# --- Python / Jupyter -----------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+
+# --- R --------------------------------------------------------------------------
+.Rhistory
+.RData
+.Rproj.user/
+
+# --- OS / editors ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
