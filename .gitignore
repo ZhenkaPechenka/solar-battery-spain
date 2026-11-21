@@ -10,6 +10,8 @@ data/interim/*
 !data/interim/.gitkeep
 # Processed outputs: only the small tables used by the README and the app are committed
 data/processed/*.parquet
+# needed by the app: own model output (~3 MB), so a fresh clone / Streamlit Cloud can run
+!data/processed/price_projections.parquet
 data/processed/lgbm_price_model.txt
 data/processed/v_cache_*.csv
 
