@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#E10600"
+backgroundColor = "#FFF8F3"
+secondaryBackgroundColor = "#FCE9DC"
+textColor = "#2A1712"
+linkColor = "#C43E00"
+blueColor = "#FF7F11"
+blueBackgroundColor = "#FDE7D7"
+blueTextColor = "#8A2A0B"
+greenColor = "#D99A00"
+greenBackgroundColor = "#FCEFD2"
+greenTextColor = "#6E4A00"
+chartCategoricalColors = ["#E10600", "#FF7F11", "#B8327A", "#D99A00", "#A4471B"]

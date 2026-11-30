@@ -24,8 +24,9 @@ from solarnpv.sim import assumptions as A  # noqa: E402
 from solarnpv.sim import simulate as S  # noqa: E402
 from solarnpv.sim.system import SystemConfig  # noqa: E402
 
-BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#9b9a94"
-st.set_page_config(page_title="Solar + battery in Spain", page_icon="☀️", layout="wide")
+RED, ORANGE, PLUM, AMBER, RUST, GREY = "#E10600", "#FF7F11", "#B8327A", "#D99A00", "#A4471B", "#9C8A80"
+INK = "#2A1712"
+st.set_page_config(page_title="Solar + battery in Spain", layout="wide")
 
 
 # --------------------------------------------------------------------------- cached data
@@ -61,7 +62,7 @@ def eur(x):
 
 
 # --------------------------------------------------------------------------- sidebar: location
-st.sidebar.title("☀️ Location")
+st.sidebar.title("Location")
 if "locations" not in st.session_state:
     st.session_state.locations = []
 
@@ -111,7 +112,7 @@ if where["province"] is None:
 st.sidebar.success(f"{label}\n\n{where['province']} · {where['ccaa']}")
 
 # --------------------------------------------------------------------------- sidebar: plant
-st.sidebar.title("⚙️ Plant")
+st.sidebar.title("Plant")
 site = st.sidebar.radio("Installation", ["ground", "roof"], horizontal=True)
 mode = st.sidebar.radio("Use of the energy", ["sale", "selfconsumption"], horizontal=True,
                         format_func=lambda x: "Sell to grid" if x == "sale" else "Self-consumption")
@@ -136,7 +137,7 @@ if mode == "selfconsumption":
     else:
         st.sidebar.caption("Without a file, a synthetic residential profile is used (assumption).")
 
-st.sidebar.title("💶 Economics")
+st.sidebar.title("Economics")
 scenario = st.sidebar.selectbox("Price scenario", ["base", "low", "high"])
 subsidy = st.sidebar.number_input("Up-front subsidy (€)", 0.0, 10_000_000.0, 0.0, step=500.0)
 grid_cost = st.sidebar.number_input("Grid connection cost (€)", 0.0, 10_000_000.0, 0.0, step=500.0,
@@ -156,12 +157,12 @@ if cfg.kwp <= 0:
     st.error("The area is too small for even one module.")
     st.stop()
 
-if st.sidebar.button("➕ Add to comparison (max 5)"):
+if st.sidebar.button("Add to comparison (max 5)"):
     if len(st.session_state.locations) >= 5:
         st.sidebar.warning("Comparison is limited to 5 locations.")
     else:
         st.session_state.locations.append({"label": label, "lat": lat, "lon": lon})
-if st.session_state.locations and st.sidebar.button("🗑️ Clear comparison"):
+if st.session_state.locations and st.sidebar.button("Clear comparison"):
     st.session_state.locations = []
 
 # --------------------------------------------------------------------------- simulate
@@ -170,8 +171,8 @@ with st.spinner("Simulating 8,760 hours and 25 years…"):
 k = res.kpis()
 f = res.finance
 
-tabs = st.tabs(["📊 Result", "🎲 Risk", "📍 Compare locations", "🗺️ Spain map", "🔍 Price drivers (XAI)",
-                "🧩 Who creates the value?", "📚 Sources & assumptions"])
+tabs = st.tabs(["Result", "Risk", "Compare locations", "Spain map", "Price drivers (XAI)",
+                "Who creates the value?", "Sources & assumptions"])
 
 with tabs[0]:
     c = st.columns(6)
@@ -189,14 +190,14 @@ with tabs[0]:
     left, right = st.columns(2)
     cf = f.cashflows.reset_index()
     fig = go.Figure()
-    fig.add_bar(x=cf["year"], y=cf["net"], marker_color=[ORANGE if v < 0 else BLUE for v in cf["net"]], name="Net cash flow")
-    fig.add_scatter(x=cf["year"], y=cf["cumulative"], mode="lines", line=dict(color="#0b0b0b", width=2), name="Cumulative")
+    fig.add_bar(x=cf["year"], y=cf["net"], marker_color=[ORANGE if v < 0 else RED for v in cf["net"]], name="Net cash flow")
+    fig.add_scatter(x=cf["year"], y=cf["cumulative"], mode="lines", line=dict(color=INK, width=2), name="Cumulative")
     fig.update_layout(title="Cash flows (€)", height=360, margin=dict(t=40, b=10), legend=dict(orientation="h"))
     left.plotly_chart(fig, width="stretch")
 
     capex = {kk: v for kk, v in f.capex.items() if kk != "total" and v > 0}
     fig = px.pie(names=list(capex), values=list(capex.values()), hole=0.5, title="Investment breakdown",
-                 color_discrete_sequence=[BLUE, ORANGE, AQUA, "#eda100", "#e87ba4", "#008300", GREY])
+                 color_discrete_sequence=[RED, ORANGE, PLUM, AMBER, RUST, "#5E3A2E", GREY])
     fig.update_layout(height=360, margin=dict(t=40, b=10))
     right.plotly_chart(fig, width="stretch")
 
@@ -204,16 +205,16 @@ with tabs[0]:
     monthly = fl.resample("MS").sum()[["pv_load", "batt_load", "pv_grid", "batt_grid", "curtail"]]
     monthly.index = monthly.index.strftime("%b")
     fig = px.bar(monthly, title="Year-one energy use (kWh/month)", height=360,
-                 color_discrete_sequence=[BLUE, AQUA, ORANGE, "#eda100", GREY])
+                 color_discrete_sequence=[RED, PLUM, ORANGE, AMBER, GREY])
     left.plotly_chart(fig, width="stretch")
     day = fl.loc[fl.index.month == 7].iloc[24 * 14: 24 * 15]
     prices = S.scenario_prices(projections(), scenario)
     fig = go.Figure()
-    for col, color in (("pv_grid", ORANGE), ("batt_grid", "#eda100"), ("pv_batt", AQUA), ("pv_load", BLUE)):
+    for col, color in (("pv_grid", ORANGE), ("batt_grid", AMBER), ("pv_batt", PLUM), ("pv_load", RED)):
         fig.add_bar(x=day.index.hour, y=day[col], name=col, marker_color=color)
     fig.add_scatter(x=day.index.hour, y=prices.loc[day.index, "spot"] / 1000 * day[["pv_grid", "pv_batt"]].sum(axis=1).max()
                     / max(prices.loc[day.index, "spot"].abs().max() / 1000, 1e-9),
-                    name="price (scaled)", line=dict(color="#0b0b0b", dash="dot"))
+                    name="price (scaled)", line=dict(color=INK, dash="dot"))
     fig.update_layout(barmode="stack", title="A July day: optimal dispatch (kWh) vs price shape", height=360)
     right.plotly_chart(fig, width="stretch")
     st.caption(f"Resource (PVGIS SARAH3, 2014-2023): {res.resource['specific_yield_kwh_kwp']:,.0f} kWh/kWp/year, "
@@ -227,7 +228,7 @@ with tabs[1]:
         tor = S.tornado(res)
         a, b = st.columns(2)
         fig = px.histogram(mc, x="npv", nbins=40, title=f"NPV distribution - P(NPV>0) = {(mc['npv'] > 0).mean():.0%}",
-                           color_discrete_sequence=[BLUE])
+                           color_discrete_sequence=[RED])
         fig.add_vline(x=0, line_color=ORANGE)
         a.plotly_chart(fig, width="stretch")
         t = tor.iloc[::-1]
@@ -235,7 +236,7 @@ with tabs[1]:
         worst = np.minimum(t["npv_low_case"], t["npv_high_case"])
         best = np.maximum(t["npv_low_case"], t["npv_high_case"])
         fig.add_bar(y=t["parameter"], x=worst - f.npv, base=f.npv, orientation="h", name="unfavourable", marker_color=ORANGE)
-        fig.add_bar(y=t["parameter"], x=best - f.npv, base=f.npv, orientation="h", name="favourable", marker_color=BLUE)
+        fig.add_bar(y=t["parameter"], x=best - f.npv, base=f.npv, orientation="h", name="favourable", marker_color=RED)
         fig.update_layout(barmode="overlay", title="Tornado: NPV sensitivity (€)")
         b.plotly_chart(fig, width="stretch")
         ver = S.verdict(cfg, projections(), *pv_profile(cfg.lat, cfg.lon, cfg.tilt, cfg.azimuth, cfg.site),
@@ -265,7 +266,7 @@ with tabs[2]:
              "capture_price_eur_mwh": "{:,.0f}", "curtailed_share": "{:.1%}", "self_consumption_share": "{:.1%}",
              "kWp": "{:.1f}", "battery_kWh": "{:.0f}"}))
         fig = px.scatter_map(comp, lat="lat", lon="lon", color="npv_eur", size=np.clip(comp["specific_yield_kwh_kwp"] - 1000, 50, None),
-                             hover_name="location", color_continuous_scale="Blues", zoom=4.6, height=420,
+                             hover_name="location", color_continuous_scale="OrRd", zoom=4.6, height=420,
                              map_style="carto-positron", title="Compared locations (colour = NPV)")
         st.plotly_chart(fig, width="stretch")
 
@@ -276,7 +277,7 @@ with tabs[3]:
         metric = st.selectbox("Metric", ["npv_eur", "irr", "specific_yield_kwh_kwp", "lcoe_eur_mwh"])
         fig = px.choropleth_map(hm, geojson=geo.provinces_geojson(), locations="NUTS_ID",
                                 featureidkey="properties.NUTS_ID", color=metric, hover_name="province",
-                                color_continuous_scale="Blues" if metric != "lcoe_eur_mwh" else "Blues_r",
+                                color_continuous_scale="OrRd" if metric != "lcoe_eur_mwh" else "OrRd_r",
                                 center={"lat": 40.0, "lon": -3.5}, zoom=4.4, height=560, map_style="carto-positron")
         st.plotly_chart(fig, width="stretch")
         st.caption("Reference plant: 2,000 m² ground-mounted, selling to the grid, no battery, base prices "
@@ -291,7 +292,7 @@ with tabs[4]:
         g = st.selectbox("Characteristic function", s["game"].unique())
         d = s[s["game"] == g].sort_values("shapley")
         fig = go.Figure()
-        fig.add_bar(y=d["player"], x=d["shapley"], orientation="h", name="Shapley", marker_color=BLUE)
+        fig.add_bar(y=d["player"], x=d["shapley"], orientation="h", name="Shapley", marker_color=RED)
         fig.add_bar(y=d["player"], x=d["banzhaf"], orientation="h", name="Banzhaf", marker_color=ORANGE)
         fig.update_layout(barmode="group", height=460, title=f"Driver importance - {g}")
         st.plotly_chart(fig, width="stretch")

@@ -12,13 +12,13 @@ import pandas as pd
 from solarnpv import geo
 from solarnpv.config import FIGURES_DIR, HIST_END_YEAR, INTERIM_DIR, PROCESSED_DIR, TIMEZONE
 
-# Categorical palette (fixed order, colour-blind checked); grey = neutral / unknown
-BLUE, ORANGE, AQUA, YELLOW, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#9b9a94"
-INK, INK2 = "#0b0b0b", "#52514e"
-SCEN_COLORS = {"low": AQUA, "base": BLUE, "high": ORANGE}
+# Categorical palette, fixed order, colour-blind checked; grey = neutral / unknown
+RED, ORANGE, PLUM, AMBER, GREY = "#E10600", "#FF7F11", "#B8327A", "#D99A00", "#9C8A80"
+INK, INK2 = "#2A1712", "#6B5249"
+SCEN_COLORS = {"low": AMBER, "base": RED, "high": PLUM}
 plt.rcParams.update({
     "figure.dpi": 110, "savefig.dpi": 150, "savefig.bbox": "tight", "axes.spines.top": False,
-    "axes.spines.right": False, "axes.edgecolor": "#d6d5d0", "axes.grid": True, "grid.color": "#ecebe7",
+    "axes.spines.right": False, "axes.edgecolor": "#E6D3C7", "axes.grid": True, "grid.color": "#F1E1D6",
     "axes.titleweight": "bold", "axes.titlesize": 12, "axes.titlelocation": "left", "axes.labelcolor": INK2,
     "xtick.color": INK2, "ytick.color": INK2, "legend.frameon": False, "font.size": 10,
 })
@@ -36,13 +36,13 @@ def fig_market_history():
     s = pd.Series(prices["spot"].to_numpy(), index=lt.tz_localize(None))
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.4), gridspec_kw={"width_ratios": [1.4, 1]})
     m = s.resample("MS").mean()
-    axes[0].plot(m.index, m.values, color=BLUE, lw=2, label="Day-ahead price (monthly mean)")
+    axes[0].plot(m.index, m.values, color=RED, lw=2, label="Day-ahead price (monthly mean)")
     axes[0].plot(gas.resample("MS").mean().index, gas.resample("MS").mean().values, color=ORANGE, lw=2,
                  label="Gas MIBGAS day-ahead (monthly mean)")
     axes[0].set(ylabel="EUR/MWh", title="Spanish power and gas prices, 2019-2025")
     axes[0].legend(loc="upper right")
     years = [y for y in (2019, 2021, 2023, HIST_END_YEAR) if y in set(s.index.year)]
-    cols = [GREY, YELLOW, AQUA, BLUE]
+    cols = [GREY, AMBER, PLUM, RED]
     for y, c in zip(years, cols):
         sy = s[s.index.year == y]
         prof = sy.groupby(sy.index.hour).mean()
@@ -78,11 +78,11 @@ def fig_capture(ref_profile: pd.Series):
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.2))
     x = np.arange(len(cp))
     axes[0].bar(x - 0.2, cp["baseload"], 0.4, color=GREY, label="Baseload (all hours)")
-    axes[0].bar(x + 0.2, cp["capture"], 0.4, color=BLUE, label="Solar capture price")
+    axes[0].bar(x + 0.2, cp["capture"], 0.4, color=RED, label="Solar capture price")
     axes[0].set_xticks(x, cp.index)
     axes[0].set(ylabel="EUR/MWh", title="What a solar plant actually earns vs the average price")
     axes[0].legend()
-    axes[1].plot(cp.index, cp["capture_ratio"], color=BLUE, marker="o", lw=2)
+    axes[1].plot(cp.index, cp["capture_ratio"], color=RED, marker="o", lw=2)
     for yv, v in cp["capture_ratio"].items():
         axes[1].annotate(f"{v:.0%}", (yv, v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=9)
     axes[1].yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
@@ -97,7 +97,7 @@ def fig_cv():
     piv = piv[[c for c in order if c in piv.columns]]
     fig, ax = plt.subplots(figsize=(10, 4))
     x = np.arange(len(piv))
-    for i, (col, c) in enumerate(zip(piv.columns, [GREY, ORANGE, BLUE])):
+    for i, (col, c) in enumerate(zip(piv.columns, [GREY, ORANGE, RED])):
         ax.bar(x + (i - 1) * 0.27, piv[col], 0.27, color=c, label=col)
     ax.set_xticks(x, piv.index)
     ax.set(ylabel="MAE (EUR/MWh)", xlabel="Out-of-time test year (trained on all previous years)",
@@ -132,7 +132,7 @@ def fig_xai_price():
     g1 = g1.sort_values("shapley")
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.8))
     y = np.arange(len(g1))
-    axes[0].barh(y + 0.2, g1["shapley"], 0.4, color=BLUE, label="Shapley")
+    axes[0].barh(y + 0.2, g1["shapley"], 0.4, color=RED, label="Shapley")
     axes[0].barh(y - 0.2, g1["banzhaf"], 0.4, color=ORANGE, label="Banzhaf")
     axes[0].set_yticks(y, g1.index)
     axes[0].set(xlabel="Mean |contribution| to the hourly price (EUR/MWh)",
@@ -141,7 +141,7 @@ def fig_xai_price():
     mid = s[s["game"] == "G1 interventional, 10-17 h"].set_index("player")["shapley_mean_signed"].reindex(g1.index)
     allh = g1["shapley_mean_signed"]
     axes[1].barh(y + 0.2, allh, 0.4, color=GREY, label="All hours")
-    axes[1].barh(y - 0.2, mid, 0.4, color=BLUE, label="Solar hours (10-17 h)")
+    axes[1].barh(y - 0.2, mid, 0.4, color=RED, label="Solar hours (10-17 h)")
     axes[1].axvline(0, color=INK2, lw=0.8)
     axes[1].set_yticks(y, g1.index)
     axes[1].set(xlabel="Mean signed Shapley contribution vs background (EUR/MWh)",
@@ -157,7 +157,7 @@ def fig_xai_robustness():
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.8), sharey=True)
     for ax, col, title in ((axes[0], "rank_shapley", "Shapley rank"), (axes[1], "rank_banzhaf", "Banzhaf rank")):
         m = s.pivot_table(index="player", columns="game", values=col).reindex(index=players, columns=games)
-        im = ax.imshow(m.to_numpy(), cmap="Blues_r", vmin=1, vmax=len(players), aspect="auto")
+        im = ax.imshow(m.to_numpy(), cmap="OrRd_r", vmin=1, vmax=len(players), aspect="auto")
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
                 v = m.iat[i, j]
@@ -178,14 +178,14 @@ def fig_case():
     summ = json.loads((PROCESSED_DIR / "case_summary.json").read_text())
     fig, axes = plt.subplots(2, 2, figsize=(14, 9))
     ax = axes[0, 0]
-    ax.bar(cf["year"], cf["net"] / 1e3, color=[ORANGE if v < 0 else BLUE for v in cf["net"]])
+    ax.bar(cf["year"], cf["net"] / 1e3, color=[ORANGE if v < 0 else RED for v in cf["net"]])
     ax.plot(cf["year"], cf["cumulative"] / 1e3, color=INK, lw=2, label="Cumulative (undiscounted)")
     ax.axhline(0, color=INK2, lw=0.8)
     ax.set(ylabel="kEUR", title="Cash flows of the best configuration")
     ax.legend()
     ax = axes[0, 1]
     x = np.arange(len(opts))
-    ax.bar(x, opts["npv_eur"] / 1e3, color=[BLUE if v >= 0 else ORANGE for v in opts["npv_eur"]], width=0.5)
+    ax.bar(x, opts["npv_eur"] / 1e3, color=[RED if v >= 0 else ORANGE for v in opts["npv_eur"]], width=0.5)
     for xi, (n, i) in enumerate(zip(opts["npv_eur"], opts["irr"])):
         ax.annotate(f"IRR {i:.1%}" if pd.notna(i) else "IRR n/a", (xi, n / 1e3), textcoords="offset points",
                     xytext=(0, 6 if n >= 0 else -14), ha="center", fontsize=9)
@@ -199,13 +199,13 @@ def fig_case():
     worst = np.minimum(t["npv_low_case"], t["npv_high_case"]) / 1e3
     best = np.maximum(t["npv_low_case"], t["npv_high_case"]) / 1e3
     ax.barh(yy, worst - base, left=base, color=ORANGE, label="Unfavourable end of the range")
-    ax.barh(yy, best - base, left=base, color=BLUE, label="Favourable end of the range")
+    ax.barh(yy, best - base, left=base, color=RED, label="Favourable end of the range")
     ax.axvline(base, color=INK, lw=1)
     ax.set_yticks(yy, t["parameter"], fontsize=8)
     ax.set(xlabel="NPV (kEUR)", title="Sensitivity (tornado)")
     ax.legend(loc="lower right")
     ax = axes[1, 1]
-    ax.hist(mc["npv"] / 1e3, bins=40, color=BLUE, alpha=0.9)
+    ax.hist(mc["npv"] / 1e3, bins=40, color=RED, alpha=0.9)
     ax.axvline(0, color=ORANGE, lw=2)
     ax.set(xlabel="NPV (kEUR)", ylabel="Draws",
            title=f"Monte Carlo (n={len(mc)}): P(NPV>0) = {summ['mc_p_npv_positive']:.0%}")
@@ -223,7 +223,7 @@ def fig_npv_game():
     for ax, g in zip(np.atleast_1d(axes), games):
         d = s[s["game"] == g].set_index("player").reindex(["PV array", "Battery", "Grid export", "Subsidy"])
         y = np.arange(len(d))
-        ax.barh(y + 0.2, d["shapley"] / 1e3, 0.4, color=BLUE, label="Shapley")
+        ax.barh(y + 0.2, d["shapley"] / 1e3, 0.4, color=RED, label="Shapley")
         ax.barh(y - 0.2, d["banzhaf"] / 1e3, 0.4, color=ORANGE, label="Banzhaf")
         ax.axvline(0, color=INK2, lw=0.8)
         ax.set_yticks(y, d.index)
@@ -242,7 +242,7 @@ def fig_map():
     fig, axes = plt.subplots(1, 2, figsize=(15, 6.5))
     for ax, col, title, cmap, fmt in (
             (axes[0], "specific_yield_kwh_kwp", "Specific yield (kWh/kWp/year, PVGIS)", "YlOrBr", "{:.0f}"),
-            (axes[1], "npv_eur", "NPV of the reference plant (kEUR)", "Blues", None)):
+            (axes[1], "npv_eur", "NPV of the reference plant (kEUR)", "OrRd", None)):
         vals = main[col] / (1e3 if col == "npv_eur" else 1)
         main.assign(v=vals).plot(column="v", cmap=cmap, legend=True, ax=ax, edgecolor="white", linewidth=0.6,
                                  missing_kwds={"color": "#eeeeee"}, legend_kwds={"shrink": 0.6})
